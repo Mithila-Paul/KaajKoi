@@ -1,0 +1,58 @@
+import { useEffect } from 'react'
+import { AppShell } from './components/AppShell'
+import { ToastProvider } from './components/Toast'
+import { useRoute } from './lib/router'
+import { CrewResult } from './screens/CrewResult'
+import { Overview } from './screens/Overview'
+import { PhoneSim } from './screens/PhoneSim'
+import { RequestCrew } from './screens/RequestCrew'
+import { WageRecord } from './screens/WageRecord'
+import { DemoProvider, useDemo } from './state/demo'
+
+const TITLES = {
+  overview: 'Overview',
+  request: 'Request a crew',
+  crew: 'Crew result',
+  wages: 'Wage record',
+  phone: 'Worker phone simulator',
+} as const
+
+/** Finishes the simulated standby search after a short, deterministic pause. */
+function ReplacementTimer() {
+  const { state, dispatch } = useDemo()
+  useEffect(() => {
+    if (state.dropout !== 'searching') return
+    const t = window.setTimeout(() => dispatch({ type: 'fillReplacement' }), 1400)
+    return () => window.clearTimeout(t)
+  }, [state.dropout, dispatch])
+  return null
+}
+
+function Screens() {
+  const { route, param } = useRoute()
+  useEffect(() => {
+    document.title = `${TITLES[route]} · KaajKoi`
+  }, [route])
+  return (
+    <AppShell route={route}>
+      <div key={route} className="kk-fade-in">
+        {route === 'overview' && <Overview />}
+        {route === 'request' && <RequestCrew />}
+        {route === 'crew' && <CrewResult />}
+        {route === 'wages' && <WageRecord />}
+        {route === 'phone' && <PhoneSim param={param} />}
+      </div>
+    </AppShell>
+  )
+}
+
+export default function App() {
+  return (
+    <DemoProvider>
+      <ToastProvider>
+        <ReplacementTimer />
+        <Screens />
+      </ToastProvider>
+    </DemoProvider>
+  )
+}
