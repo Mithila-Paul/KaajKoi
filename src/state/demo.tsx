@@ -4,6 +4,7 @@ import {
   INITIAL_OFFERS,
   INITIAL_WAGES,
   OFFER_WORKER_ID,
+  PROPOSAL_ANSWERS,
   SAMPLE_REQUEST,
   type CrewRequest,
   type OfferStatus,
@@ -11,13 +12,12 @@ import {
   type WorkerReport,
 } from '../data/sample'
 
-// In-memory demo state only. Refreshing the page resets everything; that is
-// intended for the Round 1 static mockup. Nothing is sent anywhere.
+// In-memory state only. Refreshing the page resets everything. Nothing is sent anywhere.
 
 export type Dropout = 'none' | 'vacant' | 'searching' | 'filled'
 export type MorningCheck = 'pending' | 'coming' | 'not-coming'
 export type ReviewStatus = 'open' | 'resolved' | 'unresolved'
-export type CallId = 'B' | 'C' | 'E'
+export type CallId = 'A' | 'B' | 'C' | 'D' | 'E'
 
 export interface TimelineEvent {
   id: string
@@ -42,11 +42,19 @@ export interface DemoState {
   dispute: { response: string; responseSent: boolean; review: ReviewStatus }
   timeline: TimelineEvent[]
   phone: PhoneState
+  /** Crew leader proposals for the open Kazipara request: member id -> that member's own answer */
+  proposal: Record<string, OfferStatus> | null
+  proposalAnswered: boolean
 }
 
 const BASE_TIMELINE: TimelineEvent[] = [
   { id: 't1', when: 'Fri 11 Dec · 5:40 PM', text: 'Karim requested 3 masons and 4 helpers for Pallabi (5 days).', tone: 'neutral' },
-  { id: 't2', when: 'Fri 11 Dec · 5:42 PM', text: "Jamal (crew leader) proposed 5 members of Jamal's crew. Each still answers on their own call.", tone: 'neutral' },
+  {
+    id: 't2',
+    when: 'Fri 11 Dec · 5:42 PM',
+    text: "Jamal (crew leader) proposed 5 members of Jamal's crew. Each still answers on their own call.",
+    tone: 'neutral',
+  },
   { id: 't3', when: 'Fri 11 Dec · 5:45 PM', text: 'Offer calls placed to 7 workers.', tone: 'neutral' },
   { id: 't4', when: 'Fri 11 Dec · 6:02 PM', text: 'Faruk Hasan declined (key 2). Not penalised; place re-offered.', tone: 'bad' },
   { id: 't5', when: 'Fri 11 Dec · 6:15 PM', text: 'Mizan Ali agreed to ৳650/day (key 1).', tone: 'good' },
@@ -63,6 +71,8 @@ function initialState(): DemoState {
     dispute: { response: '', responseSent: false, review: 'open' },
     timeline: [...BASE_TIMELINE],
     phone: { call: 'B', step: 'ringing', log: [] },
+    proposal: null,
+    proposalAnswered: false,
   }
 }
 
@@ -82,6 +92,9 @@ export type Action =
   | { type: 'sendDisputeResponse' }
   | { type: 'review'; status: ReviewStatus }
   | { type: 'phone'; phone: PhoneState }
+  | { type: 'standbyAccept' }
+  | { type: 'propose'; ids: string[] }
+  | { type: 'proposalAnswers' }
 
 let seq = 0
 const ev = (when: string, text: string, tone: TimelineEvent['tone']): TimelineEvent => ({
@@ -194,6 +207,34 @@ function reducer(s: DemoState, a: Action): DemoState {
       return { ...s, dispute: { ...s.dispute, review: a.status } }
     case 'phone':
       return { ...s, phone: a.phone }
+    case 'standbyAccept':
+      // Call D: Shafiq presses 1 on the urgent standby offer. Only meaningful while a place is open.
+      if (s.dropout !== 'vacant' && s.dropout !== 'searching') return s
+      return {
+        ...s,
+        dropout: 'filled',
+        timeline: [
+          ...s.timeline,
+          ...(s.dropout === 'vacant'
+            ? [ev('Sat 12 Dec · 6:36 AM', 'Urgent offer sent to standby helpers who are free today.', 'wait' as const)]
+            : []),
+          ev(
+            'Sat 12 Dec · 6:41 AM',
+            'Shafiq Islam pressed 1 first on the standby call — replacement found. Crew complete before 8 AM.',
+            'good',
+          ),
+        ],
+      }
+    case 'propose':
+      if (!a.ids.length) return s
+      return { ...s, proposal: Object.fromEntries(a.ids.map((id) => [id, 'waiting' as OfferStatus])), proposalAnswered: false }
+    case 'proposalAnswers':
+      if (!s.proposal || s.proposalAnswered) return s
+      return {
+        ...s,
+        proposalAnswered: true,
+        proposal: Object.fromEntries(Object.keys(s.proposal).map((id) => [id, PROPOSAL_ANSWERS[id] ?? 'waiting'])),
+      }
   }
 }
 

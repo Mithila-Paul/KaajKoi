@@ -10,7 +10,9 @@ export interface Prompt {
   en: string
   /** key -> outcome. Missing keys are "not used in this prompt". */
   keys?: Record<string, { next: string; say: string; action?: Action }>
-  final?: 'good' | 'bad'
+  final?: 'good' | 'bad' | 'neutral'
+  /** Free-speech step (registration only): the worker's sample spoken answer. */
+  speak?: { next: string; bn: string }
 }
 
 export interface CallScript {
@@ -27,6 +29,83 @@ export interface CallScript {
 }
 
 export const CALLS: Record<CallId, CallScript> = {
+  A: {
+    id: 'A',
+    label: 'Registration',
+    short: 'Registration',
+    worker: 'Rahim Mia',
+    workerTrade: 'Mason · gave a missed call',
+    when: 'Thu 10 Dec · 8:12 PM — call-back after a missed call',
+    total: 3,
+    start: 'speak1',
+    legend: [
+      ['mic', 'Speak: work, areas and minimum wage (one sample answer)'],
+      ['1', 'The read-back is correct — save it'],
+      ['2', 'Say it again (after two tries: keypad menus)'],
+    ],
+    prompts: {
+      speak1: {
+        id: 'speak1',
+        progress: 1,
+        bn: 'কাজকই-তে স্বাগতম। বিপের পরে আপনার কাজ, এলাকা আর সর্বনিম্ন মজুরি বলুন।',
+        en: 'Welcome to KaajKoi. After the beep, tell us your work, area and minimum wage.',
+        speak: { next: 'readback1', bn: 'আমি রাজমিস্ত্রি, মিরপুর বা পল্লবী, ৯০০ টাকার কমে না।' },
+      },
+      readback1: {
+        id: 'readback1',
+        progress: 2,
+        bn: 'আপনি বলেছেন: রাজমিস্ত্রি, মিরপুর বা পল্লবী, ৯০০ টাকা। ঠিক হলে ১, আবার বলতে ২।',
+        en: 'You said: mason, Mirpur or Pallabi, 900 taka. Press 1 if correct, 2 to say it again.',
+        keys: {
+          '1': { next: 'done', say: '১ চাপলেন — ঠিক আছে' },
+          '2': { next: 'speak2', say: '২ চাপলেন — আবার বলব' },
+        },
+      },
+      speak2: {
+        id: 'speak2',
+        progress: 1,
+        bn: 'আবার বলুন: আপনার কাজ, এলাকা আর সর্বনিম্ন মজুরি।',
+        en: 'Please say it again: your work, area and minimum wage.',
+        speak: { next: 'readback2', bn: 'আমি রাজমিস্ত্রি, মিরপুর বা পল্লবী, ৯০০ টাকার কমে না।' },
+      },
+      readback2: {
+        id: 'readback2',
+        progress: 2,
+        bn: 'আপনি বলেছেন: রাজমিস্ত্রি, মিরপুর বা পল্লবী, ৯০০ টাকা। ঠিক হলে ১, আবার বলতে ২।',
+        en: 'You said: mason, Mirpur or Pallabi, 900 taka. Press 1 if correct, 2 if not (we will switch to keypad menus).',
+        keys: {
+          '1': { next: 'done', say: '১ চাপলেন — ঠিক আছে' },
+          '2': { next: 'keypad', say: '২ চাপলেন — ঠিক নয়' },
+        },
+      },
+      keypad: {
+        id: 'keypad',
+        progress: 2,
+        bn: 'ঠিক আছে, বোতাম দিয়ে বেছে নিন। রাজমিস্ত্রি হলে ১, হেল্পার ২, রড বাঁধাই ৩, টাইলস মিস্ত্রি ৪।',
+        en: 'All right, choose with the keypad. Mason 1, helper 2, rod binder 3, tile worker 4.',
+        keys: {
+          '1': { next: 'doneKeypad', say: '১ চাপলেন — রাজমিস্ত্রি' },
+          '2': { next: 'doneKeypad', say: '২ চাপলেন — হেল্পার' },
+          '3': { next: 'doneKeypad', say: '৩ চাপলেন — রড বাঁধাই' },
+          '4': { next: 'doneKeypad', say: '৪ চাপলেন — টাইলস মিস্ত্রি' },
+        },
+      },
+      done: {
+        id: 'done',
+        progress: 3,
+        final: 'good',
+        bn: 'ধন্যবাদ, রহিম ভাই। আপনার নিবন্ধন হয়েছে। কাজের প্রস্তাব এলে আমরা কল করব। কাজকই আপনার জন্য সবসময় বিনামূল্যে।',
+        en: 'Thank you, Rahim. You are registered. We will call when there is a job offer. KaajKoi is always free for you.',
+      },
+      doneKeypad: {
+        id: 'doneKeypad',
+        progress: 3,
+        final: 'good',
+        bn: 'আপনার কাজ রেকর্ড হয়েছে। এলাকা আর সর্বনিম্ন মজুরিও একইভাবে বোতাম দিয়ে বেছে নেবেন।',
+        en: 'Your trade is recorded. Area and minimum wage are chosen the same way, with the keypad.',
+      },
+    },
+  },
   B: {
     id: 'B',
     label: 'Job offer and agreement',
@@ -122,6 +201,48 @@ export const CALLS: Record<CallId, CallScript> = {
       },
     },
   },
+  D: {
+    id: 'D',
+    label: 'Urgent replacement',
+    short: 'Standby offer',
+    worker: 'Shafiq Islam',
+    workerTrade: 'Helper · chose voluntary standby',
+    when: 'Sat 12 Dec · 6:36 AM — only to standby workers free today',
+    total: 2,
+    start: 'offer',
+    legend: [
+      ['1', 'Take the place — the first to press 1 gets it'],
+      ['2', 'Not today — no penalty, standby is voluntary'],
+      ['3', 'Hear the offer again'],
+    ],
+    prompts: {
+      offer: {
+        id: 'offer',
+        progress: 1,
+        bn: 'জরুরি কাজ: আজ সকাল ৮টা, পল্লবী, হেল্পার, ৬৫০ টাকা। প্রথমে যিনি ১ চাপবেন, কাজটি তাঁর। না নিতে চাইলে ২, আবার শুনতে ৩।',
+        en: 'Urgent job: today 8 AM, Pallabi, helper, ৳650. The first to press 1 gets it. Press 2 to pass, 3 to hear again.',
+        keys: {
+          '1': { next: 'won', say: '১ চাপলেন — কাজটি নেব', action: { type: 'standbyAccept' } },
+          '2': { next: 'passed', say: '২ চাপলেন — আজ না' },
+          '3': { next: 'offer', say: '৩ চাপলেন — আবার শুনুন' },
+        },
+      },
+      won: {
+        id: 'won',
+        progress: 2,
+        final: 'good',
+        bn: 'কাজটি আপনার। ঠিকানা: পল্লবী ১১, মসজিদের পাশে। সকাল ৮টার মধ্যে পৌঁছাবেন।',
+        en: 'The place is yours. Address: Pallabi 11, near the mosque. Please arrive by 8 AM.',
+      },
+      passed: {
+        id: 'passed',
+        progress: 2,
+        final: 'neutral',
+        bn: 'ঠিক আছে, কোনো সমস্যা নেই। স্ট্যান্ডবাই আপনার ইচ্ছায়; অন্য কাজ নিতে কোনো বাধা নেই।',
+        en: 'No problem. Standby is your choice, and it never stops you taking other work.',
+      },
+    },
+  },
   E: {
     id: 'E',
     label: 'Wage confirmation',
@@ -141,7 +262,7 @@ export const CALLS: Record<CallId, CallScript> = {
         id: 'ask',
         progress: 1,
         bn: 'রহিম ভাই, আজকের পুরো মজুরি পেয়েছেন? পেলে ১, কিছুটা পেলে ২, না পেলে ৩।',
-        en: "Rahim, did you get your full wage today? Press 1 if yes, 2 if partly, 3 if not.",
+        en: 'Rahim, did you get your full wage today? Press 1 if yes, 2 if partly, 3 if not.',
         keys: {
           '1': { next: 'full', say: '১ চাপলেন — পুরো পেয়েছি', action: { type: 'wageReport', workerId: 'rahim', report: 'full' } },
           '2': { next: 'flag', say: '২ চাপলেন — কিছুটা পেয়েছি', action: { type: 'wageReport', workerId: 'rahim', report: 'partial' } },
@@ -166,4 +287,4 @@ export const CALLS: Record<CallId, CallScript> = {
   },
 }
 
-export const CALL_ORDER: CallId[] = ['B', 'C', 'E']
+export const CALL_ORDER: CallId[] = ['A', 'B', 'C', 'D', 'E']

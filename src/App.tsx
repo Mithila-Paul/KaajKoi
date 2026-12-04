@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { AppShell } from './components/AppShell'
 import { ToastProvider } from './components/Toast'
 import { useRoute } from './lib/router'
+import { CrewLeader } from './screens/CrewLeader'
 import { CrewResult } from './screens/CrewResult'
 import { Overview } from './screens/Overview'
 import { PhoneSim } from './screens/PhoneSim'
@@ -14,6 +15,7 @@ const TITLES = {
   request: 'Request a crew',
   crew: 'Crew result',
   wages: 'Wage record',
+  sardar: 'Crew leader dashboard',
   phone: 'Worker phone simulator',
 } as const
 
@@ -25,6 +27,18 @@ function ReplacementTimer() {
     const t = window.setTimeout(() => dispatch({ type: 'fillReplacement' }), 1400)
     return () => window.clearTimeout(t)
   }, [state.dropout, dispatch])
+  return null
+}
+
+/** Each proposed crew member answers their own offer call after a short, deterministic pause. */
+function ProposalTimer() {
+  const { state, dispatch } = useDemo()
+  const pending = !!state.proposal && !state.proposalAnswered
+  useEffect(() => {
+    if (!pending) return
+    const t = window.setTimeout(() => dispatch({ type: 'proposalAnswers' }), 1800)
+    return () => window.clearTimeout(t)
+  }, [pending, dispatch])
   return null
 }
 
@@ -40,6 +54,7 @@ function Screens() {
         {route === 'request' && <RequestCrew />}
         {route === 'crew' && <CrewResult />}
         {route === 'wages' && <WageRecord />}
+        {route === 'sardar' && <CrewLeader />}
         {route === 'phone' && <PhoneSim param={param} />}
       </div>
     </AppShell>
@@ -51,6 +66,7 @@ export default function App() {
     <DemoProvider>
       <ToastProvider>
         <ReplacementTimer />
+        <ProposalTimer />
         <Screens />
       </ToastProvider>
     </DemoProvider>

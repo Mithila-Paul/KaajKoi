@@ -41,7 +41,10 @@ About 2 minutes, all from the left navigation:
 5. Click **Next: morning check** (**Call C**). Answer, then press **2**. Babul cannot come and a place opens.
 6. Click **Find replacement**. A standby helper accepts, and the roster shows *Replacement found*.
 7. **Phone → Call E**: answer and press **1**, **2** or **3**. Then open the **Wage record**: one row is *Both confirmed*, and Nasir's row is *Disputed / needs review* with a voice complaint, a contractor response and a review status.
-8. Click **Reset** to record again.
+8. **Crew dashboard**: tick Selim, Rubel and Habib on the Kazipara request and click **Propose crew members**. Each shows *Offer sent — waiting for worker*, then their own answer (Selim agrees, Habib declines, Rubel is still deciding).
+9. Click **Reset** to record again.
+
+Optional: **Phone → Call A** (voice registration with read-back and keypad fallback) and **Call D** (urgent standby offer, playable while a place is open).
 
 ## Screens
 
@@ -49,8 +52,8 @@ About 2 minutes, all from the left navigation:
 - **Request a crew**: site, dates, hours, trade rows (add/remove) and a live headcount and cost estimate.
 - **Crew result**: job summary, a roster grouped by trade with crew/external tags, status and reason, a simulated drop-out leading to a replacement, and an activity timeline.
 - **Wage record**: a Day 1 attendance and wage ledger, editable attendance/payment, combined state, and a dispute panel.
-- **Worker phone simulator**: a clickable button phone playing calls B (offer), C (morning check) and E (wage confirmation) in Bangla.
-- *Planned for the next pass:* crew leader (sardar) dashboard and call A (voice registration).
+- **Crew leader dashboard**: Jamal's private roster, tomorrow's availability, an open request with **Propose crew members** (each member then answers for themselves), each member's own answer on the current job, and crew-level work and pay status.
+- **Worker phone simulator**: a clickable button phone playing all five Bangla calls: A (registration with transcript, extracted fields, read-back and keypad fallback), B (offer), C (morning check), D (urgent standby offer) and E (wage confirmation).
 
 ## Tools, libraries and AI assistance
 

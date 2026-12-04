@@ -15,6 +15,7 @@ const NAV: { group: string; items: { route: Route; label: string; icon: IconName
       { route: 'wages', label: 'Wage record', icon: 'ledger' },
     ],
   },
+  { group: 'Crew leader', items: [{ route: 'sardar', label: 'Crew dashboard', icon: 'hardhat' }] },
   { group: 'Worker', items: [{ route: 'phone', label: 'Phone simulator', icon: 'phone' }] },
 ]
 

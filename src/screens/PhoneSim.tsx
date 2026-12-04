@@ -8,10 +8,18 @@ import { href, navigate } from '../lib/router'
 import { useDemo, type CallId, type PhoneState } from '../state/demo'
 
 const KEYS: [string, string][] = [
-  ['1', '১'], ['2', '২'], ['3', '৩'],
-  ['4', '৪'], ['5', '৫'], ['6', '৬'],
-  ['7', '৭'], ['8', '৮'], ['9', '৯'],
-  ['*', ''], ['0', '০'], ['#', ''],
+  ['1', '১'],
+  ['2', '২'],
+  ['3', '৩'],
+  ['4', '৪'],
+  ['5', '৫'],
+  ['6', '৬'],
+  ['7', '৭'],
+  ['8', '৮'],
+  ['9', '৯'],
+  ['*', ''],
+  ['0', '০'],
+  ['#', ''],
 ]
 
 function fresh(call: CallId): PhoneState {
@@ -50,6 +58,16 @@ export function PhoneSim({ param }: { param?: string }) {
     setPhone({ ...phone, step: 'ended', log: [...phone.log, { from: 'system', text: 'কল শেষ। (Call ended)' }] })
   }, [phone, setPhone])
 
+  const speak = useCallback(() => {
+    if (!prompt?.speak) return
+    const next = script.prompts[prompt.speak.next]
+    setPhone({
+      ...phone,
+      step: prompt.speak.next,
+      log: [...phone.log, { from: 'worker', text: prompt.speak.bn }, { from: 'system', text: next.bn }],
+    })
+  }, [phone, prompt, script, setPhone])
+
   const press = useCallback(
     (k: string) => {
       if (phone.step === 'ringing') {
@@ -61,6 +79,10 @@ export function PhoneSim({ param }: { param?: string }) {
         return
       }
       const out = prompt.keys?.[k]
+      if (!out && prompt.speak) {
+        setPhone({ ...phone, log: [...phone.log, { from: 'worker', text: `${k} — এখন কথা বলুন (speak now)` }] })
+        return
+      }
       if (!out) {
         setPhone({ ...phone, log: [...phone.log, { from: 'worker', text: `${k} — এই ধাপে ব্যবহার হয় না (not used here)` }] })
         return
@@ -74,9 +96,17 @@ export function PhoneSim({ param }: { param?: string }) {
       if (out.action) dispatch(out.action)
       if (phone.call === 'C' && out.next === 'notcoming') toast('Vacancy opened on the crew result. Find a replacement there.', 'bad')
       if (phone.call === 'B' && out.next === 'accepted') toast("Rahim's agreement is now shown on the crew result.", 'good')
+      if (phone.call === 'A' && next.final) toast('Profile saved only after the worker confirmed it with the keypad.', 'good')
+      if (phone.call === 'D' && out.next === 'won')
+        toast(
+          state.dropout === 'vacant' || state.dropout === 'searching'
+            ? 'Place filled — shown on the crew result.'
+            : 'No place is open right now; run Call C first.',
+          state.dropout === 'vacant' || state.dropout === 'searching' ? 'good' : 'neutral',
+        )
       if (phone.call === 'E' && next.final) toast('Wage answer added to the daily record.', next.final === 'good' ? 'good' : 'bad')
     },
-    [phone, prompt, script, answer, setPhone, dispatch, toast],
+    [phone, prompt, script, answer, setPhone, dispatch, toast, state.dropout],
   )
 
   // Physical keyboard: digits, * and #; Enter answers.
@@ -135,7 +165,11 @@ export function PhoneSim({ param }: { param?: string }) {
       <div className="grid gap-6 lg:grid-cols-[340px_1fr] lg:items-start">
         {/* ---------- the phone ---------- */}
         <div className="mx-auto w-full max-w-[320px]">
-          <div className="rounded-[38px] bg-[#141414] p-4 pb-5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]" aria-label="Button phone" role="group">
+          <div
+            className="rounded-[38px] bg-[#141414] p-4 pb-5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
+            aria-label="Button phone"
+            role="group"
+          >
             <div className="mx-auto mb-3 h-1.5 w-14 rounded-full bg-black/40" aria-hidden="true" />
             {/* screen */}
             <div
@@ -165,9 +199,25 @@ export function PhoneSim({ param }: { param?: string }) {
                 <div className="kk-fade-in mt-2.5 flex-1" key={phone.step + phone.log.length}>
                   <p className="bn text-[15px] font-medium leading-7">{prompt.bn}</p>
                   {prompt.final && (
-                    <p className={cx('mt-2 inline-flex items-center gap-1 text-xs font-semibold', prompt.final === 'good' ? 'text-ok-strong' : 'text-danger-ink')}>
-                      <Icon name={prompt.final === 'good' ? 'check' : 'alert'} size={13} /> Recorded
+                    <p
+                      className={cx(
+                        'mt-2 inline-flex items-center gap-1 text-xs font-semibold',
+                        prompt.final === 'good' ? 'text-ok-strong' : prompt.final === 'bad' ? 'text-danger-ink' : 'text-muted',
+                      )}
+                    >
+                      <Icon name={prompt.final === 'good' ? 'check' : prompt.final === 'bad' ? 'alert' : 'info'} size={13} /> Recorded
                     </p>
+                  )}
+                  {prompt.speak && (
+                    <button
+                      type="button"
+                      onClick={speak}
+                      aria-label="Speak sample answer"
+                      className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-white hover:bg-black"
+                    >
+                      <Icon name="mic" size={16} className="text-brand" />
+                      <span className="bn">বলুন</span> · Speak sample answer
+                    </button>
                   )}
                 </div>
               )}
@@ -237,18 +287,16 @@ export function PhoneSim({ param }: { param?: string }) {
         {/* ---------- context panel ---------- */}
         <div className="flex min-w-0 flex-col gap-4">
           <Card>
-            <CardHeader
-              title={`Call ${script.id} · ${script.label}`}
-              sub={`${script.worker} (${script.workerTrade}) · ${script.when}`}
-              
-            />
+            <CardHeader title={`Call ${script.id} · ${script.label}`} sub={`${script.worker} (${script.workerTrade}) · ${script.when}`} />
             <div className="grid gap-4 px-4 py-4 sm:px-5 md:grid-cols-2">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Keys in this call</p>
                 <ul className="flex flex-col gap-1.5 text-sm">
                   {script.legend.map(([k, t]) => (
                     <li key={k} className="flex items-start gap-2">
-                      <kbd className="tnum grid size-6 shrink-0 place-items-center rounded-md border border-line-strong bg-bg text-xs font-bold">{k}</kbd>
+                      <kbd className="tnum grid size-6 shrink-0 place-items-center rounded-md border border-line-strong bg-bg text-xs font-bold">
+                        {k === 'mic' ? <Icon name="mic" size={13} aria-label="Speak" /> : k}
+                      </kbd>
                       {t}
                     </li>
                   ))}
@@ -257,7 +305,11 @@ export function PhoneSim({ param }: { param?: string }) {
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Current prompt in English</p>
                 <p className="text-sm text-ink/85">
-                  {prompt ? prompt.en : phone.step === 'ringing' ? 'Phone is ringing. Answer with the green key or press any number key.' : 'The call has ended.'}
+                  {prompt
+                    ? prompt.en
+                    : phone.step === 'ringing'
+                      ? 'Phone is ringing. Answer with the green key or press any number key.'
+                      : 'The call has ended.'}
                 </p>
               </div>
             </div>
@@ -296,6 +348,102 @@ export function PhoneSim({ param }: { param?: string }) {
 function Outcome({ call, step }: { call: CallId; step: string }) {
   const { state } = useDemo()
 
+  if (call === 'A') {
+    const heard = !['ringing', 'speak1', 'speak2'].includes(step)
+    const viaKeypad = step === 'keypad' || step === 'doneKeypad'
+    const saved = step === 'done' || step === 'doneKeypad'
+    const fields: [string, string, string][] = [
+      ['Skill', 'রাজমিস্ত্রি', 'Mason'],
+      ['Preferred areas', 'মিরপুর বা পল্লবী', 'Mirpur, Pallabi'],
+      ['Minimum daily wage', '৯০০ টাকার কমে না', '৳900'],
+    ]
+    return (
+      <Card>
+        <CardHeader
+          title="Profile from the spoken answer"
+          sub="Words are matched to fixed lists (trades, neighbourhoods) and read back. Nothing is saved until the worker presses 1."
+          right={
+            saved ? (
+              <Badge tone="good">{viaKeypad ? 'Saved via keypad menus' : 'Confirmed with key 1'}</Badge>
+            ) : viaKeypad ? (
+              <Badge tone="wait">Keypad fallback</Badge>
+            ) : heard ? (
+              <Badge tone="wait">Waiting for key 1</Badge>
+            ) : (
+              <Badge tone="neutral" icon="mic">
+                Listening
+              </Badge>
+            )
+          }
+        />
+        {heard ? (
+          <>
+            <p className="bn border-b border-line px-4 py-3 text-[15px] sm:px-5">
+              <span className="mr-2 text-xs font-semibold text-muted">Heard:</span>“আমি রাজমিস্ত্রি, মিরপুর বা পল্লবী, ৯০০ টাকার কমে না।”
+            </p>
+            <dl className="grid gap-3 px-4 py-4 sm:grid-cols-3 sm:px-5">
+              {fields.map(([label, bn, en]) => (
+                <div key={label} className={cx('rounded-lg px-3 py-2.5', viaKeypad ? 'bg-bg opacity-60' : 'bg-brand-soft')}>
+                  <dt className="text-xs text-muted">{label}</dt>
+                  <dd className="font-semibold">{en}</dd>
+                  <dd className="bn text-xs text-muted">from “{bn}”</dd>
+                </div>
+              ))}
+            </dl>
+            {viaKeypad && (
+              <p className="border-t border-line px-4 py-2.5 text-xs text-muted sm:px-5">
+                The read-back was rejected twice, so the call switched to keypad menus instead of guessing.
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="px-5 py-5 text-sm text-muted">Answer the call, then press “Speak sample answer” on the phone screen.</p>
+        )}
+      </Card>
+    )
+  }
+
+  if (call === 'D') {
+    const d = state.dropout
+    return (
+      <Card className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">Pallabi · open helper place</p>
+          <p className="text-sm text-muted">
+            {d === 'none'
+              ? 'No place is open yet. This call only goes out after a drop-out (Call C, key 2).'
+              : d === 'filled'
+                ? 'Filled by Shafiq Islam. Others who press 1 later hear “already filled”.'
+                : 'Offered to standby helpers who are free today. The first to press 1 gets it.'}
+          </p>
+          <p className="mt-1 text-xs text-muted">Standby is voluntary and never stops a worker taking other work.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {d === 'filled' ? (
+            <Badge tone="good" icon="swap">
+              Replacement found
+            </Badge>
+          ) : d === 'none' ? (
+            <Badge tone="neutral" icon="info">
+              No vacancy
+            </Badge>
+          ) : (
+            <Badge tone="wait">Place open</Badge>
+          )}
+          {d === 'none' ? (
+            <LinkButton href={href('phone', 'C')} iconRight="arrowRight" className="py-1.5">
+              Call C
+            </LinkButton>
+          ) : (
+            <LinkButton href={href('crew')} iconRight="arrowRight" className="py-1.5" variant={d === 'filled' ? 'secondary' : 'primary'}>
+              Crew result
+            </LinkButton>
+          )}
+        </div>
+      </Card>
+    )
+  }
+
   if (call === 'B') {
     const st = state.offers.rahim
     return (
@@ -305,7 +453,15 @@ function Outcome({ call, step }: { call: CallId; step: string }) {
           <p className="text-sm text-muted">Rahim Mia · Mason · {taka(900)}/day</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {st === 'agreed' ? <Badge tone="good">Agreed</Badge> : st === 'declined' ? <Badge tone="bad" icon="x">Declined</Badge> : <Badge tone="wait">Waiting for response</Badge>}
+          {st === 'agreed' ? (
+            <Badge tone="good">Agreed</Badge>
+          ) : st === 'declined' ? (
+            <Badge tone="bad" icon="x">
+              Declined
+            </Badge>
+          ) : (
+            <Badge tone="wait">Waiting for response</Badge>
+          )}
           {st !== 'waiting' && (
             <LinkButton href={href('crew')} iconRight="arrowRight" className="py-1.5">
               Crew result
@@ -339,7 +495,13 @@ function Outcome({ call, step }: { call: CallId; step: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {mc === 'not-coming' ? (
-            state.dropout === 'filled' ? <Badge tone="good" icon="swap">Replacement found</Badge> : <Badge tone="bad">Place open</Badge>
+            state.dropout === 'filled' ? (
+              <Badge tone="good" icon="swap">
+                Replacement found
+              </Badge>
+            ) : (
+              <Badge tone="bad">Place open</Badge>
+            )
           ) : mc === 'coming' ? (
             <Badge tone="good">Coming</Badge>
           ) : (
@@ -383,9 +545,7 @@ function Outcome({ call, step }: { call: CallId; step: string }) {
         </div>
       </div>
       {step !== 'ringing' && (
-        <p className="border-t border-line px-4 py-2.5 text-xs text-muted sm:px-5">
-          This is a two-sided record, not a payment guarantee.
-        </p>
+        <p className="border-t border-line px-4 py-2.5 text-xs text-muted sm:px-5">This is a two-sided record, not a payment guarantee.</p>
       )}
     </Card>
   )

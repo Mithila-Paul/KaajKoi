@@ -2,27 +2,48 @@ import { Icon, type IconName } from '../components/Icon'
 import { Card, LinkButton } from '../components/ui'
 import { href } from '../lib/router'
 
-const ROLES: { icon: IconName; title: string; who: string; does: string[]; uses: string }[] = [
+const ROLES: { icon: IconName; title: string; who: string; does: string[]; uses: string; link: string; linkLabel: string }[] = [
   {
     icon: 'clipboard',
     title: 'Contractor',
     who: 'Pays for coordination · smartphone or laptop',
-    does: ['Requests a crew: trades, headcount, days, hours, daily wage', 'Sees exactly who has agreed, who is waiting, who declined', 'Gets a replacement when someone drops out', 'Keeps an attendance and wage record per day'],
+    does: [
+      'Requests a crew: trades, headcount, days, hours, daily wage',
+      'Sees exactly who has agreed, who is waiting, who declined',
+      'Gets a replacement when someone drops out',
+      'Keeps an attendance and wage record per day',
+    ],
     uses: 'Web app',
+    link: '#/request',
+    linkLabel: 'Request a crew',
   },
   {
     icon: 'users',
     title: 'Crew leader (sardar)',
     who: 'Free · coordinates a private crew',
-    does: ['Keeps a private crew list and sees who is free tomorrow', 'Proposes crew members for a request', 'Each member still accepts or declines personally', 'Tracks crew work days and pay status'],
+    does: [
+      'Keeps a private crew list and sees who is free tomorrow',
+      'Proposes crew members for a request',
+      'Each member still accepts or declines personally',
+      'Tracks crew work days and pay status',
+    ],
     uses: 'Simple web dashboard',
+    link: '#/sardar',
+    linkLabel: 'Open crew dashboard',
   },
   {
     icon: 'phone',
     title: 'Worker',
     who: 'Free, always · any phone, even a button phone',
-    does: ['Registers by missed call and Bangla voice', 'Hears place, dates, hours and wage on a call', 'Presses 1 to accept or 2 to decline — personally', 'Confirms after work whether the wage was paid'],
+    does: [
+      'Registers by missed call and Bangla voice',
+      'Hears place, dates, hours and wage on a call',
+      'Presses 1 to accept or 2 to decline — personally',
+      'Confirms after work whether the wage was paid',
+    ],
     uses: 'Voice call + keypad',
+    link: '#/phone/A',
+    linkLabel: 'Hear the calls',
   },
 ]
 
@@ -30,7 +51,12 @@ const STEPS: { n: number; title: string; text: string; route: '#/request' | '#/c
   { n: 1, title: 'Request a crew', text: 'Site landmark, dates, hours, trades × count, daily wage per trade.', route: '#/request' },
   { n: 2, title: 'Confirm worker-by-worker', text: 'Every worker hears the terms on their own call and presses 1 or 2.', route: '#/crew' },
   { n: 3, title: 'Fill a vacancy', text: 'A morning drop-out is offered to standby workers who are free that day.', route: '#/phone/C' },
-  { n: 4, title: 'Record attendance and wage', text: 'Contractor marks the day; worker confirms the wage on a short call.', route: '#/wages' },
+  {
+    n: 4,
+    title: 'Record attendance and wage',
+    text: 'Contractor marks the day; worker confirms the wage on a short call.',
+    route: '#/wages',
+  },
 ]
 
 export function Overview() {
@@ -42,9 +68,8 @@ export function Overview() {
             Construction crews, coordinated before the workday starts.
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/80">
-            Contractors request a crew. Workers hear the job on an ordinary phone call and confirm it themselves with the
-            keypad. When someone drops out, the gap is offered to standby workers. Afterwards, both sides record the
-            attendance and the agreed wage.
+            Contractors request a crew. Workers hear the job on an ordinary phone call and confirm it themselves with the keypad. When
+            someone drops out, the gap is offered to standby workers. Afterwards, both sides record the attendance and the agreed wage.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <LinkButton href={href('request')} variant="primary" iconRight="arrowRight" className="">
@@ -70,7 +95,9 @@ export function Overview() {
       </section>
 
       <section aria-labelledby="roles-h">
-        <h2 id="roles-h" className="mb-3 text-lg font-semibold">Three roles, one crew</h2>
+        <h2 id="roles-h" className="mb-3 text-lg font-semibold">
+          Three roles, one crew
+        </h2>
         <div className="grid gap-4 md:grid-cols-3">
           {ROLES.map((r) => (
             <Card key={r.title} as="article" className="flex flex-col p-5">
@@ -91,19 +118,25 @@ export function Overview() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-auto pt-4 text-xs font-medium text-muted">Uses: {r.uses}</p>
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+                <p className="text-xs font-medium text-muted">Uses: {r.uses}</p>
+                <a href={r.link} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-strong">
+                  {r.linkLabel} <Icon name="arrowRight" size={14} />
+                </a>
+              </div>
             </Card>
           ))}
         </div>
         <p className="mt-3 flex items-start gap-2 text-sm text-muted">
-          <Icon name="shield" size={16} className="mt-0.5 shrink-0" />
-          A crew leader can propose members but never accepts on a worker's behalf. Declining is never penalised, and
-          standby is voluntary.
+          <Icon name="shield" size={16} className="mt-0.5 shrink-0" />A crew leader can propose members but never accepts on a worker's
+          behalf. Declining is never penalised, and standby is voluntary.
         </p>
       </section>
 
       <section aria-labelledby="flow-h">
-        <h2 id="flow-h" className="mb-3 text-lg font-semibold">How it works</h2>
+        <h2 id="flow-h" className="mb-3 text-lg font-semibold">
+          How it works
+        </h2>
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
             <li key={s.n}>
@@ -127,9 +160,9 @@ export function Overview() {
         <h2 className="font-semibold">Example: one crew, start to finish</h2>
         <p className="mt-1 text-sm text-muted">
           Karim, a contractor, needs <strong className="text-ink">3 masons at ৳900</strong> and{' '}
-          <strong className="text-ink">4 helpers at ৳650</strong> per day for 5 days at a Pallabi site (Pallabi 11, near
-          the mosque), 8:00 AM–5:00 PM. Jamal's crew covers most places; Rahim, a mason, fills the last one. On the first
-          morning one helper cannot come and a standby helper takes the place.
+          <strong className="text-ink">4 helpers at ৳650</strong> per day for 5 days at a Pallabi site (Pallabi 11, near the mosque), 8:00
+          AM–5:00 PM. Jamal's crew covers most places; Rahim, a mason, fills the last one. On the first morning one helper cannot come and a
+          standby helper takes the place.
         </p>
       </Card>
     </div>

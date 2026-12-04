@@ -234,3 +234,53 @@ export function workerById(id: string): Worker | undefined {
 export function wageFor(trade: Trade): number {
   return SAMPLE_REQUEST.skills.find((s) => s.trade === trade)?.wage ?? 0
 }
+
+// ---------- Crew leader (sardar) dashboard ----------
+
+export interface CrewMember {
+  id: string
+  name: string
+  trade: Trade
+  homeArea: string
+  daysThisMonth: number
+  /** Availability for tomorrow (Sun 13 Dec) */
+  tomorrow: 'booked' | 'free' | 'unavailable'
+  note?: string
+  standby?: boolean
+}
+
+/** Jamal's crew: five members are on the Pallabi job, four are not. */
+export const SARDAR_CREW: CrewMember[] = [
+  { id: 'jamal', name: 'Jamal Uddin', trade: 'Mason', homeArea: 'Pallabi', daysThisMonth: 14, tomorrow: 'booked', note: 'Pallabi 11 · Day 2' },
+  { id: 'sohel', name: 'Sohel Rana', trade: 'Mason', homeArea: 'Mirpur 11', daysThisMonth: 12, tomorrow: 'booked', note: 'Pallabi 11 · Day 2' },
+  { id: 'kamal', name: 'Kamal Hossain', trade: 'Helper', homeArea: 'Pallabi', daysThisMonth: 11, tomorrow: 'booked', note: 'Pallabi 11 · Day 2' },
+  { id: 'babul', name: 'Babul Sheikh', trade: 'Helper', homeArea: 'Pallabi', daysThisMonth: 9, tomorrow: 'booked', note: 'Pallabi 11 · Day 2' },
+  { id: 'nasir', name: 'Nasir Ahmed', trade: 'Helper', homeArea: 'Mirpur 11', daysThisMonth: 13, tomorrow: 'booked', note: 'Pallabi 11 · Day 2' },
+  { id: 'selim', name: 'Selim Reza', trade: 'Mason', homeArea: 'Mirpur 11', daysThisMonth: 7, tomorrow: 'free' },
+  { id: 'rubel', name: 'Rubel Hossain', trade: 'Helper', homeArea: 'Pallabi', daysThisMonth: 5, tomorrow: 'free' },
+  { id: 'habib', name: 'Habib Mollah', trade: 'Helper', homeArea: 'Kalshi', daysThisMonth: 8, tomorrow: 'free', standby: true },
+  { id: 'arif', name: 'Arif Khan', trade: 'Rod binder', homeArea: 'Mirpur 10', daysThisMonth: 10, tomorrow: 'unavailable', note: 'Said not available on Sunday' },
+]
+
+export const PALLABI_CREW_IDS = ['jamal', 'sohel', 'kamal', 'babul', 'nasir']
+
+/** An open request that Jamal can propose crew members for. */
+export const OPEN_REQUEST = {
+  id: 'kazipara',
+  contractor: 'Nur Builders',
+  site: 'Kazipara, behind the primary school',
+  dates: 'Mon 14 – Tue 15 Dec',
+  days: 2,
+  hours: '8:00 AM–5:00 PM',
+  needs: [
+    { trade: 'Mason' as Trade, count: 1, wage: 900 },
+    { trade: 'Helper' as Trade, count: 2, wage: 650 },
+  ],
+}
+
+/** Deterministic answers each proposed member gives on their own call. */
+export const PROPOSAL_ANSWERS: Record<string, OfferStatus> = {
+  selim: 'agreed',
+  rubel: 'waiting',
+  habib: 'declined',
+}

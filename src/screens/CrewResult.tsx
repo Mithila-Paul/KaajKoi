@@ -21,11 +21,26 @@ import { useDemo, type DemoState } from '../state/demo'
 const R = SAMPLE_REQUEST
 
 function statusOf(w: Worker, s: DemoState) {
-  if (w.id === REPLACEMENT.id) return <Badge tone="good" icon="swap">Replacement found</Badge>
-  if (w.id === DROPOUT_WORKER_ID && s.dropout !== 'none') return <Badge tone="bad" icon="x">Can't attend today</Badge>
+  if (w.id === REPLACEMENT.id)
+    return (
+      <Badge tone="good" icon="swap">
+        Replacement found
+      </Badge>
+    )
+  if (w.id === DROPOUT_WORKER_ID && s.dropout !== 'none')
+    return (
+      <Badge tone="bad" icon="x">
+        Can't attend today
+      </Badge>
+    )
   const o = s.offers[w.id]
   if (o === 'agreed') return <Badge tone="good">Agreed</Badge>
-  if (o === 'declined') return <Badge tone="bad" icon="x">Declined</Badge>
+  if (o === 'declined')
+    return (
+      <Badge tone="bad" icon="x">
+        Declined
+      </Badge>
+    )
   return <Badge tone="wait">Waiting for response</Badge>
 }
 
@@ -39,12 +54,20 @@ function CrewTag({ w }: { w: Worker }) {
         {w.isLeader ? ' · leader' : ''}
       </span>
     )
-  return <span className="rounded border border-line-strong px-1.5 py-0.5 text-[11px] font-semibold text-muted">External · fills a gap</span>
+  return (
+    <span className="rounded border border-line-strong px-1.5 py-0.5 text-[11px] font-semibold text-muted">External · fills a gap</span>
+  )
 }
 
 function WorkerRow({ w, s, muted }: { w: Worker; s: DemoState; muted?: boolean }) {
   return (
-    <li className={cx('grid gap-x-4 gap-y-2 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5', muted && 'bg-bg/60', w.id === REPLACEMENT.id && 'kk-fade-in bg-info-soft/40')}>
+    <li
+      className={cx(
+        'grid gap-x-4 gap-y-2 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5',
+        muted && 'bg-bg/60',
+        w.id === REPLACEMENT.id && 'kk-fade-in bg-info-soft/40',
+      )}
+    >
       <div className="flex min-w-0 gap-3">
         <Avatar name={w.name} tone={w.id === REPLACEMENT.id ? 'info' : w.crew ? 'brand' : 'neutral'} />
         <div className="min-w-0">
@@ -203,6 +226,9 @@ export function CrewResult() {
               <div>
                 <p className="font-semibold text-danger-ink">Morning check · Sat 12 Dec, 6:34 AM</p>
                 <p className="text-sm text-ink">Babul Sheikh cannot come today. 1 helper place is open at {taka(650)}/day.</p>
+                <a href={href('phone', 'D')} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-strong">
+                  Or hear the standby offer call (Call D) <Icon name="arrowRight" size={14} />
+                </a>
               </div>
               <Button variant="primary" icon="swap" onClick={findReplacement}>
                 Find replacement
@@ -215,9 +241,7 @@ export function CrewResult() {
                 <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".2" strokeWidth="3" fill="none" />
                 <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" />
               </svg>
-              <p className="text-sm text-ink">
-                Offering the place to helpers who chose standby and are free today…
-              </p>
+              <p className="text-sm text-ink">Offering the place to helpers who chose standby and are free today…</p>
             </div>
           )}
           {s.dropout === 'filled' && (
@@ -268,7 +292,10 @@ export function CrewResult() {
                   {trade === 'Helper' && s.dropout === 'filled' && <WorkerRow w={REPLACEMENT} s={s} />}
                   {trade === 'Helper' && (s.dropout === 'vacant' || s.dropout === 'searching') && (
                     <li className="flex items-center gap-3 border-l-4 border-danger/60 px-4 py-3.5 sm:px-5">
-                      <span className="grid size-9 place-items-center rounded-full border border-dashed border-danger/60 text-danger" aria-hidden="true">
+                      <span
+                        className="grid size-9 place-items-center rounded-full border border-dashed border-danger/60 text-danger"
+                        aria-hidden="true"
+                      >
                         <Icon name="plus" size={16} />
                       </span>
                       <div className="flex-1">
@@ -287,7 +314,9 @@ export function CrewResult() {
                         </p>
                         <p className="text-xs text-muted">{DECLINED_WORKER.note}</p>
                       </div>
-                      <Badge tone="bad" icon="x">Declined</Badge>
+                      <Badge tone="bad" icon="x">
+                        Declined
+                      </Badge>
                     </li>
                   )}
                 </ul>
@@ -295,10 +324,9 @@ export function CrewResult() {
             )
           })}
           <Note icon="shield">
-            Picks follow simple rules: right trade, an area the worker chose, a wage at or above their own minimum, free on
-            all days, one job per day. Existing crews stay together, and among equally eligible workers the one with fewer
-            work days this month goes first. Declining is never penalised. {JAMAL_CREW} was proposed by its leader, but every
-            member accepted on their own call.
+            Picks follow simple rules: right trade, an area the worker chose, a wage at or above their own minimum, free on all days, one
+            job per day. Existing crews stay together, and among equally eligible workers the one with fewer work days this month goes
+            first. Declining is never penalised. {JAMAL_CREW} was proposed by its leader, but every member accepted on their own call.
           </Note>
         </div>
 
