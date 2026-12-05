@@ -6,12 +6,14 @@ import { CrewLeader } from './screens/CrewLeader'
 import { CrewResult } from './screens/CrewResult'
 import { Overview } from './screens/Overview'
 import { PhoneSim } from './screens/PhoneSim'
+import { Policies } from './screens/Policies'
 import { RequestCrew } from './screens/RequestCrew'
 import { WageRecord } from './screens/WageRecord'
 import { DemoProvider, useDemo } from './state/demo'
 
 const TITLES = {
   overview: 'Overview',
+  policies: 'Operating plan',
   request: 'Request a crew',
   crew: 'Crew result',
   wages: 'Wage record',
@@ -51,6 +53,7 @@ function Screens() {
     <AppShell route={route}>
       <div key={route} className="kk-fade-in">
         {route === 'overview' && <Overview />}
+        {route === 'policies' && <Policies />}
         {route === 'request' && <RequestCrew />}
         {route === 'crew' && <CrewResult />}
         {route === 'wages' && <WageRecord />}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { Icon } from '../components/Icon'
+import { OperatingPlan } from '../components/OperatingPlan'
 import { useToast } from '../components/Toast'
 import { Badge, Card, CardHeader, LinkButton, PageHeader, cx } from '../components/ui'
 import { CALLS, CALL_ORDER, type CallScript } from '../data/calls'
@@ -341,6 +342,7 @@ export function PhoneSim({ param }: { param?: string }) {
           </Card>
         </div>
       </div>
+      <OperatingPlan areaId="voice" />
     </>
   )
 }
