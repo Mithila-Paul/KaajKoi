@@ -4,18 +4,18 @@
   --font-sans: 'Inter', 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-bn: 'Noto Sans Bengali', 'Hind Siliguri', 'Inter', system-ui, sans-serif;
 
-  --color-bg: #f6f5f3;
+  --color-bg: #f8f5ef;
   --color-surface: #ffffff;
-  --color-ink: #121212;
-  --color-muted: #5e5e5e;
-  --color-line: #e7e4e0;
-  --color-line-strong: #d4d0cb;
+  --color-ink: #1b2b25;
+  --color-muted: #5b655f;
+  --color-line: #e9e3d9;
+  --color-line-strong: #d5cdc1;
 
   /* Brand: orange on black */
-  --color-brand: #f26b1d;
-  --color-brand-hover: #ff8340;
-  --color-brand-strong: #b8430a; /* orange for text on light backgrounds (AA) */
-  --color-brand-soft: #ffede1;
+  --color-brand: #ef7436;
+  --color-brand-hover: #fa8b52;
+  --color-brand-strong: #ad481c; /* orange for text on light backgrounds (AA) */
+  --color-brand-soft: #fff0e5;
 
   /* Status: confirmed / agreed (kept green so it never reads as a warning) */
   --color-ok: #1f7a4d;

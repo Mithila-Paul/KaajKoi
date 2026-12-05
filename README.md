@@ -6,6 +6,8 @@ KaajKoi is voice-first crew coordination for construction in Bangladesh. Contrac
 
 Round 1 static frontend mockup. All data is fictional sample data. No backend, database, phone calls, speech recognition or AI runs in this version. Backend and AI work begins in the permitted build window (from December 11, 2026, 12:00 PM).
 
+The **Operating plan** screen introduces the full job journey. Each relevant demo screen also presents its corresponding planned workflows: booking and scheduling, crew allocation, attendance and safety, wages, crew leader coordination, and worker voice access. These panels explain the product design; they are not active actions in the static demo. Terms involving compensation, eligibility, safety, privacy, and pricing require worker, contractor, legal, usability, and pilot validation.
+
 Demo state lives only in browser memory. Refreshing the page resets the demo, and so does the **Reset** button in the top bar.
 
 ## Run locally
@@ -32,9 +34,9 @@ npm run preview  # serve the production build locally
 
 ## Demo path
 
-About 2 minutes, all from the left navigation:
+About 2 minutes, starting from the home page and continuing in the demo workspace:
 
-1. **Overview**: the one-line idea, three roles and four steps. Click **Open workspace**.
+1. **Home**: read the product story and four-step workflow. Click **Explore the live demo**. The **Operating plan** link shows the complete job journey and leads into the task-specific plans.
 2. **Request a crew**: the Pallabi scenario is pre-filled (3 masons × ৳900, 4 helpers × ৳650, 5 days, 8 AM–5 PM). Click **Build crew**.
 3. **Crew result**: each worker's status and a plain-language reason for each pick, including the fair-share rule. Rahim is *Waiting for response*.
 4. Click **Worker phone** → **Call B**. Press the green key, then **1**. Rahim's agreement is recorded.
@@ -48,7 +50,8 @@ Optional: **Phone → Call A** (voice registration with read-back and keypad fal
 
 ## Screens
 
-- **Overview**: value proposition, three roles, and the four-step workflow.
+- **Overview**: public home page with construction imagery, product description, four-step workflow, role-specific entry points, and links into the demo.
+- **Operating plan**: the job journey, decision order, and direct links to task-specific workflow plans.
 - **Request a crew**: site, dates, hours, trade rows (add/remove) and a live headcount and cost estimate.
 - **Crew result**: job summary, a roster grouped by trade with crew/external tags, status and reason, a simulated drop-out leading to a replacement, and an activity timeline.
 - **Wage record**: a Day 1 attendance and wage ledger, editable attendance/payment, combined state, and a dispute panel.
@@ -67,8 +70,8 @@ Optional: **Phone → Call A** (voice registration with read-back and keypad fal
 | Inter (Google Fonts) | Latin UI font | https://fonts.google.com/specimen/Inter | SIL OFL 1.1 |
 | Noto Sans Bengali (Google Fonts) | Bangla text | https://fonts.google.com/noto/specimen/Noto+Sans+Bengali | SIL OFL 1.1 |
 
-- The icons and logo are simple inline SVGs drawn for this project. No stock photos and no AI-generated images are used.
-- **AI assistance:** an AI coding assistant (Anthropic's Claude, via Claude Code) helped write the code.
+- The icons and logo are simple inline SVGs drawn for this project. The two illustrative home page photographs in `public/images/` were generated with OpenAI image generation and compressed to JPEG for the site; they do not depict actual KaajKoi users.
+- **AI assistance:** Anthropic's Claude (via Claude Code) and OpenAI Codex helped write the frontend code.
 - Worker call prompts follow the Bangla wording in the team's product brief.
 
 ## Planned architecture (not in this version)

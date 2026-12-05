@@ -6,7 +6,10 @@ import { useToast } from './Toast'
 import { cx } from './ui'
 
 const NAV: { group: string; items: { route: Route; label: string; icon: IconName }[] }[] = [
-  { group: '', items: [{ route: 'overview', label: 'Overview', icon: 'home' }] },
+  { group: '', items: [
+    { route: 'overview', label: 'Overview', icon: 'home' },
+    { route: 'policies', label: 'Operating plan', icon: 'shield' },
+  ] },
   {
     group: 'Contractor',
     items: [
@@ -23,9 +26,9 @@ export function Wordmark({ light = false }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-2">
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#F26B1D" />
-        <path d="M9 8v16M9 16l8-8M12.5 13.5L19 24" stroke="#121212" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <circle cx="23.5" cy="10" r="3" fill="#121212" />
+        <rect width="32" height="32" rx="7" fill="#EF7436" />
+        <path d="M9 8v16M9 16l8-8M12.5 13.5L19 24" stroke="#1B2B25" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <circle cx="23.5" cy="10" r="3" fill="#1B2B25" />
       </svg>
       <span className={cx('text-lg font-bold tracking-tight', light ? 'text-white' : 'text-ink')}>KaajKoi</span>
     </span>
@@ -85,9 +88,10 @@ function ResetButton({ compact = false }: { compact?: boolean }) {
 
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  if (route === 'overview') return <MarketingShell>{children}</MarketingShell>
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
+      <a href="#main" onClick={(event) => { event.preventDefault(); document.getElementById('main')?.focus() }} className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
 
@@ -127,13 +131,52 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
           )}
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:py-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:py-8">
           {children}
         </main>
         <footer className="mx-auto max-w-[1180px] px-4 pb-8 text-xs text-muted sm:px-6">
           KaajKoi · Team Hands of Change · Aethermind 2026. Names, sites and records shown are fictional.
         </footer>
       </div>
+    </div>
+  )
+}
+
+function MarketingShell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const scrollTo = (id: string) => {
+    setOpen(false)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  return (
+    <div className="min-h-screen bg-bg">
+      <a href="#main" onClick={(event) => { event.preventDefault(); document.getElementById('main')?.focus() }} className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-6 px-5 sm:px-8">
+          <a href="#/" aria-label="KaajKoi home"><Wordmark /></a>
+          <nav aria-label="Website" className="ml-auto hidden items-center gap-8 lg:flex">
+            <button type="button" onClick={() => scrollTo('how-it-works')} className="text-sm font-semibold text-muted hover:text-ink">How it works</button>
+            <button type="button" onClick={() => scrollTo('who-its-for')} className="text-sm font-semibold text-muted hover:text-ink">Who it&apos;s for</button>
+            <a href={href('policies')} className="text-sm font-semibold text-muted hover:text-ink">Operating plan</a>
+          </nav>
+          <a href={href('request')} className="ml-auto hidden rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong lg:ml-2 lg:inline-flex">Explore the demo <Icon name="arrowRight" size={16} className="ml-2" /></a>
+          <button type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((value) => !value)} className="ml-auto rounded-lg border border-line-strong bg-surface p-2 text-ink lg:hidden"><Icon name={open ? 'x' : 'menu'} size={20} /></button>
+        </div>
+        {open && <nav id="site-menu" aria-label="Mobile website" className="flex flex-col gap-1 border-t border-line bg-surface px-5 py-3 lg:hidden">
+          <button type="button" onClick={() => scrollTo('how-it-works')} className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-bg">How it works</button>
+          <button type="button" onClick={() => scrollTo('who-its-for')} className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-bg">Who it&apos;s for</button>
+          <a href={href('policies')} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-bg">Operating plan</a>
+          <a href={href('request')} onClick={() => setOpen(false)} className="rounded-lg bg-brand px-3 py-2.5 text-sm font-semibold text-ink">Explore the demo</a>
+        </nav>}
+      </header>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1320px] px-5 py-5 sm:px-8 sm:py-8">{children}</main>
+      <footer className="mt-16 border-t border-line bg-surface">
+        <div className="mx-auto grid max-w-[1320px] gap-8 px-5 py-9 sm:px-8 md:grid-cols-[1fr_auto]">
+          <div><Wordmark /><p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Voice-first construction crew coordination, designed for the people who build Bangladesh.</p></div>
+          <div className="flex flex-wrap items-start gap-x-6 gap-y-3 text-sm font-semibold"><a href={href('request')} className="hover:text-brand-strong">Explore demo</a><a href={href('policies')} className="hover:text-brand-strong">Operating plan</a><a href={href('phone', 'B')} className="hover:text-brand-strong">Worker phone</a></div>
+        </div>
+        <div className="mx-auto max-w-[1320px] border-t border-line px-5 py-4 text-xs text-muted sm:px-8">KaajKoi · Team Hands of Change · Aethermind 2026. Website imagery is illustrative; demo names and records are fictional.</div>
+      </footer>
     </div>
   )
 }

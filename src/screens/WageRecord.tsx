@@ -1,4 +1,5 @@
 import { Icon } from '../components/Icon'
+import { OperatingPlan } from '../components/OperatingPlan'
 import { useToast } from '../components/Toast'
 import { Avatar, Badge, Button, Card, CardHeader, LinkButton, Metric, Note, PageHeader, cx } from '../components/ui'
 import { CREW, REPLACEMENT, VOICE_COMPLAINT, WORKDAY_LABEL, wageFor, type Attendance, type WageEntry, type Worker } from '../data/sample'
@@ -223,6 +224,7 @@ export function WageRecord() {
         <Icon name="shield" size={16} />
         This is a two-sided record, not a payment guarantee.
       </p>
+      <OperatingPlan areaId="wages" />
     </>
   )
 }

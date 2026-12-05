@@ -1,4 +1,5 @@
 import { Icon } from '../components/Icon'
+import { OperatingPlan } from '../components/OperatingPlan'
 import { Timeline } from '../components/Timeline'
 import { useToast } from '../components/Toast'
 import { Avatar, Badge, Button, Card, CardHeader, LinkButton, Metric, Note, PageHeader, cx } from '../components/ui'
@@ -55,7 +56,7 @@ function CrewTag({ w }: { w: Worker }) {
       </span>
     )
   return (
-    <span className="rounded border border-line-strong px-1.5 py-0.5 text-[11px] font-semibold text-muted">External · fills a gap</span>
+    <span className="rounded border border-line-strong px-1.5 py-0.5 text-[11px] font-semibold text-muted">External · completes the crew</span>
   )
 }
 
@@ -130,6 +131,8 @@ export function CrewResult() {
             <LinkButton href={href('request')}>Review the request</LinkButton>
           </div>
         </Card>
+        <OperatingPlan areaId="crew" />
+        <OperatingPlan areaId="site" />
       </>
     )
   }
@@ -335,6 +338,8 @@ export function CrewResult() {
           <Timeline events={s.timeline} />
         </Card>
       </div>
+      <OperatingPlan areaId="crew" />
+      <OperatingPlan areaId="site" />
     </>
   )
 }

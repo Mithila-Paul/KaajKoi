@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
+import { OperatingPlan } from '../components/OperatingPlan'
 import { useToast } from '../components/Toast'
 import { Avatar, Badge, Button, Card, CardHeader, Metric, Note, PageHeader, cx } from '../components/ui'
 import { CREW, OPEN_REQUEST, PALLABI_CREW_IDS, SARDAR_CREW, TRADE_BN, wageFor, type CrewMember, type OfferStatus } from '../data/sample'
@@ -333,6 +334,7 @@ export function CrewLeader() {
           day is recorded with its reason, never as a bad rating.
         </Note>
       </div>
+      <OperatingPlan areaId="crew-leader" />
     </>
   )
 }

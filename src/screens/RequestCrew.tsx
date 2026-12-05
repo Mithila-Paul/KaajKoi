@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { Icon } from '../components/Icon'
+import { OperatingPlan } from '../components/OperatingPlan'
 import { useToast } from '../components/Toast'
 import { Button, Card, CardHeader, Note, PageHeader } from '../components/ui'
 import { AREAS, CONTRACTOR, TRADES, TRADE_BN, type CrewRequest, type SkillRow, type Trade } from '../data/sample'
@@ -225,6 +226,7 @@ export function RequestCrew() {
           )}
         </aside>
       </form>
+      <OperatingPlan areaId="booking" />
     </>
   )
 }
